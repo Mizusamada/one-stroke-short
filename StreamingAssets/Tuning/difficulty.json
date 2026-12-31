@@ -1,0 +1,159 @@
+{
+    "minTelegraph": 20.0,
+    "easy": {
+        "id": "easy",
+        "mob": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "telegraph": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+        "elite": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "telegraph": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+        "boss": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "telegraph": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+        "maxAttackers": 0,
+        "attackGap": 1.0,
+        "alertTime": 1.0,
+        "sight": 1.0,
+        "hearing": 1.0,
+        "downTime": 1.0,
+        "getUpTime": 1.0,
+        "postureRecover": 1.0,
+        "postureBreakTime": 1.0,
+        "footwork": 1.0,
+        "ammoAmount": 1.0,
+        "ammoInterval": 1.0,
+        "breakHits": 0,
+        "breakWindow": 2.6,
+        "breakCooldown": 6.0,
+        "breakTelegraph": 24.0,
+        "reads": false,
+        "readDelay": 18.0,
+        "readRange": 6.0,
+        "readCooldown": 5.0,
+        "overrides": []
+    },
+    "normal": {
+        "id": "normal",
+        "mob": { "hp": 1.25, "damage": 1.6, "posture": 1.15, "telegraph": 1.0, "recovery": 0.85, "cooldown": 0.75, "speed": 1.05 },
+        "elite": { "hp": 1.2, "damage": 1.45, "posture": 1.15, "telegraph": 1.0, "recovery": 0.9, "cooldown": 0.8, "speed": 1.0 },
+        "boss": { "hp": 1.2, "damage": 1.4, "posture": 1.1, "telegraph": 0.95, "recovery": 0.9, "cooldown": 0.85, "speed": 1.0 },
+        "maxAttackers": 2,
+        "attackGap": 0.75,
+        "alertTime": 0.85,
+        "sight": 1.1,
+        "hearing": 1.1,
+        "downTime": 0.85,
+        "getUpTime": 0.9,
+        "postureRecover": 1.25,
+        "postureBreakTime": 0.9,
+        "footwork": 0.85,
+        "ammoAmount": 1.0,
+        "ammoInterval": 1.2,
+        "breakHits": 0,
+        "breakWindow": 2.6,
+        "breakCooldown": 6.0,
+        "breakTelegraph": 24.0,
+        "reads": false,
+        "readDelay": 18.0,
+        "readRange": 6.0,
+        "readCooldown": 5.0,
+        "overrides": []
+    },
+    "hard": {
+        "id": "hard",
+        "mob": { "hp": 1.5, "damage": 2.1, "posture": 1.3, "telegraph": 0.9, "recovery": 0.7, "cooldown": 0.55, "speed": 1.1 },
+        "elite": { "hp": 1.4, "damage": 1.85, "posture": 1.3, "telegraph": 0.92, "recovery": 0.8, "cooldown": 0.65, "speed": 1.05 },
+        "boss": { "hp": 1.4, "damage": 1.75, "posture": 1.25, "telegraph": 0.85, "recovery": 0.85, "cooldown": 0.7, "speed": 1.0 },
+        "maxAttackers": 3,
+        "attackGap": 0.5,
+        "alertTime": 0.7,
+        "sight": 1.25,
+        "hearing": 1.2,
+        "downTime": 0.7,
+        "getUpTime": 0.8,
+        "postureRecover": 1.5,
+        "postureBreakTime": 0.8,
+        "footwork": 0.7,
+        "ammoAmount": 0.67,
+        "ammoInterval": 1.5,
+        "breakHits": 5,
+        "breakWindow": 2.6,
+        "breakCooldown": 6.0,
+        "breakTelegraph": 24.0,
+        "reads": true,
+        "readDelay": 18.0,
+        "readRange": 6.0,
+        "readCooldown": 5.0,
+        "overrides": [
+            { "target": "elite", "field": "combo", "value": 2.0 },
+            { "target": "elite", "field": "comboTelegraph", "value": 24.0 },
+            { "target": "elite", "field": "comboLunge", "value": 1.2 },
+            { "target": "hammer", "field": "shockwave", "value": 12.0 },
+            { "target": "hammer", "field": "shockwaveTime", "value": 0.7 },
+            { "target": "hammer", "field": "shockwaveDamage", "value": 12.0 },
+            { "target": "archer", "field": "volley", "value": 2.0 },
+            { "target": "archer", "field": "volleyGap", "value": 14.0 },
+            { "target": "gob_shaman", "field": "wardCooldown", "value": 4.0 }
+        ]
+    },
+    "ngPlus": {
+        "plus1": {
+            "mob": { "hp": 1.1, "damage": 1.15, "posture": 1.06, "telegraph": 1.0, "recovery": 0.92, "cooldown": 0.87, "speed": 1.02 },
+            "elite": { "hp": 1.1, "damage": 1.12, "posture": 1.06, "telegraph": 1.0, "recovery": 0.94, "cooldown": 0.9, "speed": 1.02 },
+            "boss": { "hp": 1.1, "damage": 1.1, "posture": 1.05, "telegraph": 1.0, "recovery": 0.95, "cooldown": 0.92, "speed": 1.0 },
+            "attackGap": 0.9,
+            "footwork": 0.93,
+            "holdEvery": 3,
+            "holdFrames": 10.0,
+            "followEvery": 3,
+            "followMobs": false,
+            "followTelegraph": 24.0,
+            "easyFlankCooldown": 12.0
+        },
+        "plus2": {
+            "mob": { "hp": 1.2, "damage": 1.3, "posture": 1.12, "telegraph": 1.0, "recovery": 0.85, "cooldown": 0.75, "speed": 1.04 },
+            "elite": { "hp": 1.18, "damage": 1.25, "posture": 1.12, "telegraph": 1.0, "recovery": 0.88, "cooldown": 0.8, "speed": 1.03 },
+            "boss": { "hp": 1.18, "damage": 1.2, "posture": 1.1, "telegraph": 1.0, "recovery": 0.9, "cooldown": 0.85, "speed": 1.0 },
+            "attackGap": 0.8,
+            "footwork": 0.85,
+            "holdEvery": 2,
+            "holdFrames": 14.0,
+            "followEvery": 3,
+            "followMobs": true,
+            "followTelegraph": 24.0,
+            "easyFlankCooldown": 12.0
+        },
+        "swaps": [
+            { "from": "Sword", "to": "Hooker", "level": 1, "every": 3, "offset": 1 },
+            { "from": "GobGrunt", "to": "GobShield", "level": 1, "every": 3, "offset": 2 },
+            { "from": "Hammer", "to": "Elite", "level": 2, "every": 2, "offset": 0 },
+            { "from": "GobGrunt", "to": "GobBomber", "level": 2, "every": 3, "offset": 0 }
+        ]
+    },
+    "values": [
+        { "key": "drop.item", "easy": 1.0, "normal": 0.8, "hard": 0.6 },
+        { "key": "growth.bossHp", "easy": 0.45, "normal": 0.6, "hard": 0.7 },
+        { "key": "growth.bossDamage", "easy": 0.35, "normal": 0.5, "hard": 0.6 }
+    ],
+    "growth": [
+        {
+            "mob": { "hp": 1.08, "damage": 1.05, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "elite": { "hp": 1.08, "damage": 1.05, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "boss": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "attackGap": 1.0, "footwork": 1.0, "holdEvery": 0, "holdFrames": 10.0, "followEvery": 0, "followMobs": false, "followTelegraph": 24.0, "easyFlankCooldown": 0.0
+        },
+        {
+            "mob": { "hp": 1.25, "damage": 1.15, "posture": 1.06, "recovery": 1.0, "cooldown": 0.94, "speed": 1.0 },
+            "elite": { "hp": 1.25, "damage": 1.12, "posture": 1.08, "recovery": 1.0, "cooldown": 0.95, "speed": 1.0 },
+            "boss": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "attackGap": 0.95, "footwork": 0.96, "holdEvery": 5, "holdFrames": 9.0, "followEvery": 0, "followMobs": false, "followTelegraph": 24.0, "easyFlankCooldown": 0.0
+        },
+        {
+            "mob": { "hp": 1.45, "damage": 1.25, "posture": 1.12, "recovery": 0.95, "cooldown": 0.88, "speed": 1.02 },
+            "elite": { "hp": 1.42, "damage": 1.2, "posture": 1.14, "recovery": 0.96, "cooldown": 0.9, "speed": 1.02 },
+            "boss": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "attackGap": 0.9, "footwork": 0.92, "holdEvery": 4, "holdFrames": 10.0, "followEvery": 4, "followMobs": false, "followTelegraph": 26.0, "easyFlankCooldown": 0.0
+        },
+        {
+            "mob": { "hp": 1.6, "damage": 1.34, "posture": 1.18, "recovery": 0.92, "cooldown": 0.84, "speed": 1.03 },
+            "elite": { "hp": 1.55, "damage": 1.28, "posture": 1.2, "recovery": 0.94, "cooldown": 0.86, "speed": 1.03 },
+            "boss": { "hp": 1.0, "damage": 1.0, "posture": 1.0, "recovery": 1.0, "cooldown": 1.0, "speed": 1.0 },
+            "attackGap": 0.86, "footwork": 0.88, "holdEvery": 3, "holdFrames": 11.0, "followEvery": 4, "followMobs": true, "followTelegraph": 26.0, "easyFlankCooldown": 0.0
+        }
+    ]
+}

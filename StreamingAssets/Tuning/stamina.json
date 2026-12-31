@@ -1,0 +1,12 @@
+{
+    "regen": [46.0, 32.0, 26.0],
+    "regenDelay": [0.5, 0.85, 1.05],
+    "regenRamp": [0.15, 0.35, 0.45],
+    "freezeWhilePaying": 1.0,
+    "busyRegen": [0.5, 0.2, 0.12],
+    "guardRegen": [0.45, 0.25, 0.2],
+    "exhaustDelay": [0.8, 1.5, 1.9],
+    "recoverGate": [22.0, 35.0, 45.0],
+    "exhaustRun": [1.0, 0.88, 0.82],
+    "exhaustHurtExtra": [0.0, 0.12, 0.2]
+}

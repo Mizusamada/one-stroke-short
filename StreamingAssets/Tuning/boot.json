@@ -1,0 +1,11 @@
+{
+    "tickRate": 120,
+    "maxCatchUpSeconds": 0.1,
+    "vSync": true,
+    "targetFps": 0,
+    "maxQueuedFrames": 1,
+    "interpolate": true,
+    "showOverlay": false,
+    "warmUpInput": true
+}
+
