@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>差一笔 · One Stroke Short</title>
+<meta name="description" content="Write the missing stroke. A brush-and-ink puzzle action game with the Monkey King.">
+<link rel="icon" href="art/icon.png">
+<style>
+@font-face { font-family: brush; src: url(art/brush.woff) format("woff"); }
+html, body { margin: 0; height: 100%; background: #f4e6d7; overflow: hidden; }
+#stage { position: fixed; inset: 0; margin: auto; background: #f4e6d7; }
+#unity-canvas { display: block; width: 100%; height: 100%; background: #f4e6d7; outline: none; }
+#cover { position: absolute; inset: 0; background: #f4e6d7; cursor: pointer; user-select: none; }
+#cover.off { opacity: 0; transition: opacity .22s ease-in; pointer-events: none; }
+.yi { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 5.5; transform: translate(-50%, -50%);
+  background: #171513; -webkit-mask: url(art/yi.png) center/100% 100% no-repeat; mask: url(art/yi.png) center/100% 100% no-repeat; }
+/* 一横写到哪儿 = 上面那张纸往右挪开多少。只动 transform：搭世界的时候主线程整个停住，浏览器照样能把它挪完 */
+.row { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 5.5; transform: translate(-50%, -50%); overflow: hidden; }
+.row .yi { left: 0; top: 0; width: 100%; transform: none; }
+#ink, #pale { will-change: opacity; }
+#pale { opacity: .13; transition: opacity .25s; }
+#veil { position: absolute; inset: -2% -8% -2% 0; background: linear-gradient(90deg, #f4e6d700, #f4e6d7 5%); transition: transform .35s ease-out; will-change: transform; }
+#ink.lift { transition: clip-path .3s cubic-bezier(.5, 0, .9, .4); clip-path: inset(0 0 0 100%) !important; }
+#ink { clip-path: inset(0 0 0 0); }
+#say { position: absolute; left: 0; right: 0; top: 60%; text-align: center; color: #3a332c; font: 400 calc(var(--h) * .036) brush, "KaiTi", serif;
+  opacity: 0; transition: opacity .5s; line-height: 1.5; }
+#say.on { opacity: 1; }
+#say.bad { font-size: calc(var(--h) * .03); }
+@media (prefers-reduced-motion: no-preference) { #cover.ready #say { animation: breathe 2.4s ease-in-out infinite; } }
+@keyframes breathe { 50% { opacity: .45; } }
+</style>
+<script>
+// 浏览器不给用游戏自己的压限器：很多声音叠在一帧会破，所有声音出去以前先过一道限幅
+(function () {
+  if (!window.AudioNode) return;
+  var plain = AudioNode.prototype.connect, last = new WeakMap();
+  window.versoSound = [];
+  AudioNode.prototype.connect = function (to) {
+    if (!(to instanceof AudioDestinationNode) || this.versoLast) return plain.apply(this, arguments);
+    var ctx = this.context, lim = last.get(ctx);
+    if (!lim) {
+      lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .14;
+      var out = ctx.createGain();
+      out.gain.value = .78; out.versoLast = true;
+      plain.call(lim, out); plain.call(out, ctx.destination);
+      last.set(ctx, lim); window.versoSound.push(ctx);
+    }
+    return plain.call(this, lim);
+  };
+})();
+</script>
+<script>
+// 放在 GitHub 上单个文件不能过 100MB：大包切成几块，要的时候接回一整条
+(function () {
+  var raw = window.fetch, PARTS = 14, SIZE = 167145479;
+  window.fetch = function (url, opt) {
+    var u = typeof url === "string" ? url : url.url;
+    if (!/\.data\.unityweb$/.test(u)) return raw.apply(this, arguments);
+    var got = []; for (var i = 0; i < PARTS; i++) got.push(raw(u + "." + i));
+    return Promise.all(got).then(function (rs) {
+      rs.forEach(function (r) { if (!r.ok) throw new Error("part " + r.status); });
+      var at = 0, rd = rs[0].body.getReader();
+      var body = new ReadableStream({ pull: function (c) {
+        return rd.read().then(function step(x) {
+          if (!x.done) { c.enqueue(x.value); return; }
+          if (++at >= PARTS) { c.close(); return; }
+          rd = rs[at].body.getReader(); return rd.read().then(step);
+        });
+      } });
+      return new Response(body, { status: 200, headers: { "Content-Length": String(SIZE), "Content-Type": "application/octet-stream" } });
+    });
+  };
+})();
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="cover"><div class="row"><div class="yi" id="ink"></div><div id="veil"></div><div class="yi" id="pale"></div></div><div id="say"></div></div>
+</div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var stage = $("stage"), canvas = $("unity-canvas"), cover = $("cover"), ink = $("ink"), say = $("say");
+var asked = /[?&]lang=(en|zh)/.exec(location.search);
+var zh = asked ? asked[1] === "zh" : /^zh/i.test(navigator.language || "");
+document.documentElement.lang = zh ? "zh" : "en";
+window.versoGo = 0;
+
+// 画面固定 16:9，四周是同一张纸的颜色
+function fit() {
+  var w = Math.min(innerWidth, innerHeight * 16 / 9), h = w * 9 / 16;
+  stage.style.width = Math.floor(w) + "px"; stage.style.height = Math.floor(h) + "px";
+  stage.style.setProperty("--h", h + "px");
+}
+addEventListener("resize", fit); fit();
+
+function stop(cn, en) { say.textContent = zh ? cn : en; say.className = "on bad"; cover.style.cursor = "default"; }
+var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+var gl2 = !!document.createElement("canvas").getContext("webgl2");
+
+// 载入多少，这一横就写到哪儿
+var veil = $("veil"), ready = false, gone = false, far = 0;
+function write(p, secs, ease) {                // 写到 p（0~1），用 secs 秒
+  if (p <= far && p < 1) return;
+  far = p;
+  veil.style.transition = "transform " + (secs || .35) + "s " + (ease || "ease-out");
+  veil.style.transform = "translateX(" + (p * 92.6).toFixed(1) + "%)";
+}
+write(.001);
+var born = 0;                                  // 引擎起来了，开始搭世界
+(function wait() {                             // 世界搭好了（BootPage → WebHost.Ready），才请玩家点
+  if (!ready && born && (window.versoReady || performance.now() - born > 90000)) {
+    ready = true; write(1, .5);
+    setTimeout(function () { say.textContent = zh ? "点一下" : "Click"; say.className = "on"; cover.classList.add("ready"); }, 420);
+  }
+  if (!ready) setTimeout(wait, 60);
+})();
+
+function go() {
+  if (!cover.classList.contains("ready") || gone) return;
+  gone = true;
+  (window.versoSound || []).forEach(function (c) { c.resume(); });
+  say.className = ""; veil.style.opacity = 0; ink.classList.add("lift");
+  $("pale").style.opacity = 0;
+  setTimeout(function () { cover.classList.add("off"); canvas.focus(); window.versoGo = 1; }, 300);
+  setTimeout(function () { cover.remove(); }, 640);
+}
+cover.addEventListener("click", go);
+addEventListener("keydown", function (e) {
+  if (!gone && (e.code === "Space" || e.code === "Enter")) { e.preventDefault(); go(); }
+  if (gone && (e.code === "Space" || e.code === "Tab" || e.code.indexOf("Arrow") === 0)) e.preventDefault();
+});
+addEventListener("contextmenu", function (e) { e.preventDefault(); });
+addEventListener("pointerdown", function () { if (gone) canvas.focus(); });
+// 全屏的时候 Esc 归游戏（翻开暂停），长按 Esc 才退出全屏
+document.addEventListener("fullscreenchange", function () {
+  if (!navigator.keyboard || !navigator.keyboard.lock) return;
+  if (document.fullscreenElement) navigator.keyboard.lock(["Escape"]).catch(function () { }); else navigator.keyboard.unlock();
+});
+
+// 画多大：最多 1920 宽；帧率上不去就一档一档降，记住这台机器降到哪（弱显卡全卡在像素多少上，12-26 实测 1920 宽 27 帧、1280 宽 55 帧）
+var WIDE = [1920, 1600, 1440, 1280, 1120, 960], step = 0;
+try { step = Math.min(WIDE.length - 1, Math.max(0, parseInt(localStorage.getItem("versoStep") || "0", 10) || 0)); } catch (e) { }
+function ratio() { return Math.min(window.devicePixelRatio || 1, WIDE[step] / Math.max(1, stage.clientWidth)); }
+function watch(u) {
+  var gaps = [], last = 0, slow = 0, rest = 1, from = -1, before = 0, dud = 0, sum = 0;
+  function save() { try { localStorage.setItem("versoStep", step); } catch (e) { } }
+  function fit() { u.Module.devicePixelRatio = ratio(); }
+  addEventListener("resize", function () { gaps = []; sum = 0; fit(); });
+  document.addEventListener("visibilitychange", function () { gaps = []; sum = 0; last = 0; });
+  requestAnimationFrame(function tick(now) {
+    requestAnimationFrame(tick);
+    if (!gone || document.hidden) { last = 0; return; }
+    if (last) { gaps.push(now - last); sum += now - last; }
+    last = now;
+    if (gaps.length < 60 && !(gaps.length >= 24 && sum > 1300)) return;   // 很卡的时候一秒多就看一次，不攒满 60 帧
+    gaps.sort(function (a, b) { return a - b; });
+    var mid = gaps[gaps.length >> 1]; gaps = []; sum = 0;
+    if (rest > 0) { rest--; return; }         // 刚换过大小，等画面稳下来
+    if (from >= 0) {                          // 上一次降了：快不了一成，就是卡在别处，退回去；两回都这样就不再降
+      if (mid > before * 0.92) { step = from; from = -1; slow = 0; dud++; save(); fit(); rest = 1; return; }
+      from = -1;
+    }
+    slow = mid > 34 ? 2 : mid > 21 ? slow + 1 : 0;           // 一半以上的帧不到 48 帧，连着两段才算
+    if (slow < 2 || dud > 1) return;
+    slow = 0; before = mid; from = step;
+    var was = ratio(), hops = mid > 34 ? 2 : 1;   // 不到 30 帧：一次降两档
+    while (step < WIDE.length - 1 && hops > 0) { var at = ratio(); step++; if (ratio() < at - 0.01) hops--; }
+    if (ratio() > was - 0.01) { from = -1; return; }
+    save(); fit(); rest = 1;
+  });
+}
+
+// 趁着下载，先把着色器在后台编一遍（art/shade.bin，tools/web/shade.py 出的）。浏览器会记住编好的，引擎来要的时候不用再等：
+// 头一回打开的人原来要对着写完的那一横干等好几秒。编不了、没有这个文件都不要紧，引擎自己会编
+function shade() {
+  if (!window.DecompressionStream) return;
+  fetch("art/shade.bin").then(function (r) { return r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : null; }).then(function (d) {
+    var g = d && document.createElement("canvas").getContext("webgl2", { antialias: false, powerPreference: "high-performance" });
+    var par = g && g.getExtension("KHR_parallel_shader_compile");
+    if (!par) return;
+    g.getSupportedExtensions().forEach(function (e) { if (e.indexOf("lose_context") < 0 && e.indexOf("debug") < 0) g.getExtension(e); });
+    var made = {};
+    function sh(type, i) { if (!made[i]) { made[i] = g.createShader(type); g.shaderSource(made[i], d.s[i]); g.compileShader(made[i]); } return made[i]; }
+    var left = d.p.map(function (p) {
+      var q = g.createProgram();
+      g.attachShader(q, sh(g.VERTEX_SHADER, p[0])); g.attachShader(q, sh(g.FRAGMENT_SHADER, p[1]));
+      p[2].forEach(function (b) { g.bindAttribLocation(q, b[0], b[1]); });
+      g.linkProgram(q);
+      return q;
+    });
+    (function look() {
+      left = left.filter(function (q) { return !g.getProgramParameter(q, par.COMPLETION_STATUS_KHR); });
+      if (left.length) { setTimeout(look, 120); return; }
+      window.versoShaded = Math.round(performance.now());
+      var lose = g.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
+    })();
+  }).catch(function () { });
+}
+
+if (phone) stop("要用键盘和鼠标，请在电脑上打开", "It needs a keyboard and mouse. Please open it on a computer.");
+else if (!gl2) stop("这个浏览器画不出来，换新版 Chrome 或 Edge 试试", "This browser can't draw it. Try a recent Chrome or Edge.");
+else {
+  shade();
+  var s = document.createElement("script");
+  s.src = "Build/ec84269aa6a3f5e1a9326db77c862796.loader.js";
+  s.onerror = function () { stop("没下载完整，刷新一下", "The download broke off. Please refresh."); };
+  s.onload = function () {
+    createUnityInstance(canvas, {
+      arguments: [],
+      dataUrl: "Build/74e86fe8128ab48edcab3428b58aa6d9.data.unityweb",
+      frameworkUrl: "Build/1d3cc1743b041442ae836d53fe79d523.framework.js.unityweb",
+      codeUrl: "Build/35e7fa962f94af409a66181112023e2f.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "ChaYiBi",
+      productName: "ChaYiBi",
+      productVersion: "1.0",
+      autoSyncPersistentDataPath: true,
+      devicePixelRatio: ratio(),
+      showBanner: function (msg, type) { console[type === "error" ? "error" : "warn"](msg); if (type === "error") stop("没打开，刷新一下", "It didn't open. Please refresh."); }
+    }, function (p) { write(Math.min(.74, p / .9 * .74)); }).then(function (u) {
+      window.versoUnity = u; born = performance.now(); write(.97, 11, "cubic-bezier(.2, .5, .5, 1)"); watch(u);
+    }).catch(function (m) { console.error(m); stop("没打开，刷新一下", "It didn't open. Please refresh."); });
+  };
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
